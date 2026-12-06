@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="CryptoPad is a local-first notepad interface for ElGamal-encrypted notes.">
+  <title>CryptoPad — ElGamal Encrypted Local Notepad</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- The landing page is the initial view. A backend can serve the workspace
+       route after key generation or note verification is complete. -->
+  <header class="site-header">
+    <nav class="nav container" aria-label="Main navigation">
+      <a class="brand" href="index.html" aria-label="CryptoPad home">
+        <span class="brand-mark" aria-hidden="true"><span class="brand-c">C</span><span class="brand-lock">◆</span></span>
+        <span class="brand-word">CryptoPad<small>LOCAL · ENCRYPTED · PRIVATE</small></span>
+      </a>
+      <div class="nav-actions">
+        <span class="connection"><span class="pulse" aria-hidden="true"></span> LOCAL MODE</span>
+        <!-- Native dialog targets need a small backend/browser integration to open without JS. -->
+        <a class="button button-outline" href="#user-guide">User guide <span aria-hidden="true">ⓘ</span></a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="home">
+    <section class="hero hero-section container" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-line"></span> YOUR NOTES. YOUR KEYS. YOUR DEVICE.</p>
+        <h1 id="hero-title">WELCOME TO<br><span>CRYPTO PAD</span></h1>
+        <p class="hero-subtitle">Local Notepad<br>with ElGamal Encryption</p>
+        <p class="hero-security"><span aria-hidden="true">◈</span> Encrypt notes with a public key and decrypt with its matching private key</p>
+        <div class="hero-proof" aria-label="Privacy features">
+          <span><b>01</b> Keys stay in memory</span><span><b>02</b> Files stay local</span><span><b>03</b> Decrypt when needed</span>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+        <div class="shield"><div class="shield-inner"><span class="shield-check">✓</span><span class="shield-label">VERIFIED</span></div></div>
+        <span class="art-code code-top">SHA-256 · LOCAL</span><span class="art-code code-bottom">ElGamal Encryption</span>
+        <span class="art-dot dot-one"></span><span class="art-dot dot-two"></span><span class="art-dot dot-three"></span>
+      </div>
+    </section>
+
+    <section class="entry-grid container" aria-label="Start a session or open a note">
+      <article class="panel start-panel">
+        <div class="panel-heading"><span class="panel-icon" aria-hidden="true">⌘</span><h2>Start encryption session</h2></div>
+        <p class="panel-description">Create an ElGamal keypair to save encrypted notes. Your master key unlocks editing.</p>
+        <!-- Names and IDs are stable hooks for a Flask or Java form handler. -->
+        <form action="/session/create" method="post" class="form-stack">
+          <label for="master-passphrase">Master key</label>
+          <div class="input-wrap"><input id="master-passphrase" name="master_passphrase" type="password" autocomplete="new-password" placeholder="At least 12 characters" required minlength="12"><button class="eye-toggle" type="button" data-password-toggle="master-passphrase" aria-label="Show master key" aria-pressed="false"><svg class="eye-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></svg><svg class="eye-slash" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M10.6 6.2A10.8 10.8 0 0 1 12 6c6.4 0 10 6 10 6a16 16 0 0 1-3.2 3.7M6.2 6.3C3.5 8 2 12 2 12s3.6 6 10 6a10 10 0 0 0 3.2-.5"></path><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"></path></svg></button></div>
+          <label for="confirm-passphrase">Confirm master key</label>
+          <div class="input-wrap"><input id="confirm-passphrase" name="confirm_passphrase" type="password" autocomplete="new-password" placeholder="Re-enter master key" required minlength="12"><button class="eye-toggle" type="button" data-password-toggle="confirm-passphrase" aria-label="Show confirmation key" aria-pressed="false"><svg class="eye-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></svg><svg class="eye-slash" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M10.6 6.2A10.8 10.8 0 0 1 12 6c6.4 0 10 6 10 6a16 16 0 0 1-3.2 3.7M6.2 6.3C3.5 8 2 12 2 12s3.6 6 10 6a10 10 0 0 0 3.2-.5"></path><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"></path></svg></button></div>
+          <label class="check-row" for="volatile-ack"><input id="volatile-ack" name="volatile_acknowledged" type="checkbox" required><span class="custom-check" aria-hidden="true"></span><span>I understand editing saved notes requires this master key and it cannot be recovered if lost.</span></label>
+          <button class="button button-primary button-full" type="submit">Start session <span aria-hidden="true">→</span></button>
+        </form>
+        <p class="panel-footnote"><span aria-hidden="true">⌁</span> Passphrase never leaves this device</p>
+      </article>
+
+      <article class="panel open-panel">
+        <div class="panel-heading"><span class="panel-icon" aria-hidden="true">↗</span><h2>Open existing message</h2></div>
+        <p class="panel-description">Choose or drop a file to see its read-only preview if this browser has opened it before. Enter the master key when you choose to edit.</p>
+        <form id="decrypt-form" class="form-stack">
+          <label class="dropzone" id="landing-dropzone" for="landing-file-input">
+            <span class="upload-icon" aria-hidden="true">↑</span>
+            <strong>Drop a note here or <u>choose a file</u></strong>
+            <span id="landing-file-help" aria-live="polite">Text files, saved CryptoPad notes, and JSON packets</span>
+            <input id="landing-file-input" type="file" accept=".txt,.json,text/plain,application/json" aria-label="Choose a note file" aria-describedby="landing-file-help">
+          </label>
+          <button class="button button-outline button-full" type="submit" disabled>Preview message <span aria-hidden="true">→</span></button>
+        </form>
+        <p class="panel-footnote"><span aria-hidden="true">◉</span> Verification happens locally</p>
+      </article>
+    </section>
+
+    <section class="telemetry container" aria-label="Security and runtime properties">
+      <span class="telemetry-label">SYSTEM PROFILE</span><span><i class="status-dot"></i> Local RAM execution</span><span>ElGamal 2048-bit group</span><span>HKDF-SHA256 + AES-256-GCM</span><span>Zero cloud dependencies</span>
+    </section>
+
+    <!-- CSS :target keeps both reference guides reachable without blocking the page. -->
+    <section id="user-guide" class="dialog-overlay" role="dialog" aria-modal="true" aria-labelledby="user-guide-title">
+      <a class="dialog-backdrop" href="#home" aria-label="Close user guide"></a>
+      <article class="dialog-card">
+        <div class="dialog-heading"><div><p class="panel-kicker">QUICK START</p><h2 id="user-guide-title">CryptoPad user guide</h2></div><a class="close-button" href="#home" aria-label="Close">×</a></div>
+        <p class="dialog-intro">CryptoPad encrypts text locally in this app. You can type a note or import a plain text file, then save the encrypted result as a protected CryptoPad .txt file.</p>
+        <ol class="math-steps">
+          <li><span class="math-number">01</span><div><h3>Start a session</h3><p>Create a master key with at least 12 characters and confirm it. Keep it safe for editing saved notes.</p></div></li>
+          <li><span class="math-number">02</span><div><h3>Write or select a file</h3><p>Type a new message in the workspace, or choose or drop a file to preview it before editing.</p></div></li>
+          <li><span class="math-number">03</span><div><h3>Encrypt and save</h3><p>Select “Encrypt message”, then “Save as .txt”. CryptoPad saves an encrypted file and remembers its preview in this browser.</p></div></li>
+          <li><span class="math-number">04</span><div><h3>Preview and edit a note</h3><p>This browser previews notes it has saved or unlocked. Choose “Edit message” and enter the master key to open the workspace. To replace an older file with a public preview, unlock it and save a new encrypted copy.</p></div></li>
+        </ol>
+        <p class="dialog-note">Educational prototype only. Avoid entering sensitive information. A lost master key cannot be recovered.</p>
+        <a class="button button-primary dialog-close" href="#home">Got it</a>
+      </article>
+    </section>
+
+    <!-- CSS :target provides a keyboard reachable explainer without app state. -->
+    <section id="elgamal-guide" class="dialog-overlay" role="dialog" aria-modal="true" aria-labelledby="guide-title">
+      <a class="dialog-backdrop" href="#home" aria-label="Close ElGamal guide"></a>
+      <article class="dialog-card">
+        <div class="dialog-heading"><div><p class="panel-kicker">THE MATH BEHIND THE MARK</p><h2 id="guide-title">How ElGamal works</h2></div><a class="close-button" href="#home" aria-label="Close">×</a></div>
+        <p class="dialog-intro">ElGamal uses a public key to establish a shared secret with a fresh random value. CryptoPad then derives an AES key and uses authenticated encryption for the note content.</p>
+        <ol class="math-steps">
+          <li><span class="math-number">01</span><div><h3>Key generation</h3><p>Choose private x and publish y = gˣ mod p.</p></div></li>
+          <li><span class="math-number">02</span><div><h3>ElGamal encapsulation</h3><p>Choose fresh random k; compute c₁ = gᵏ mod p and shared secret yᵏ mod p.</p></div></li>
+          <li><span class="math-number">03</span><div><h3>Hybrid encryption</h3><p>Derive an AES-256 key with HKDF-SHA256, then encrypt the message using AES-GCM.</p></div></li>
+          <li><span class="math-number">04</span><div><h3>Decryption</h3><p>The private key computes c₁ˣ mod p to recreate the shared secret and decrypt/authenticate the message.</p></div></li>
+        </ol>
+        <p class="dialog-note">Educational prototype only. Use a vetted, standardized protocol and security review for real sensitive information.</p>
+        <a class="button button-primary dialog-close" href="#home">Got it, thanks</a>
+      </article>
+    </section>
+
+  </main>
+
+<footer class="site-footer container"><span>© 2026 CryptoPad <i>·</i> Built for your privacy</span><a href="#elgamal-guide">How encryption works <span aria-hidden="true">↗</span></a></footer>
+<dialog id="decrypt-dialog" class="decrypt-dialog" aria-labelledby="decrypt-dialog-title">
+  <div class="dialog-heading"><h2 id="decrypt-dialog-title">Read-only preview</h2><button class="close-button" id="close-decrypt-dialog" type="button" aria-label="Close preview">×</button></div>
+  <pre id="decrypted-message" class="decrypted-message"></pre>
+  <form id="confirm-note-edit" class="confirm-note-edit" hidden>
+    <label for="confirm-edit-key">Enter your master key to edit</label>
+    <div class="input-wrap">
+      <input id="confirm-edit-key" type="password" autocomplete="current-password" placeholder="Master key" required aria-describedby="confirm-edit-status">
+    </div>
+    <p id="confirm-edit-status" role="status" aria-live="polite"></p>
+  </form>
+  <div class="decrypt-actions">
+    <button class="button button-outline" id="decrypt-dialog-done" type="button">Done</button>
+    <button class="button button-primary" id="request-note-edit" type="button" hidden>Edit message</button>
+    <button class="button button-primary" id="confirm-note-submit" type="submit" form="confirm-note-edit" hidden>Unlock editing</button>
+  </div>
+</dialog>
+<script src="app.js"></script>
+</body>
+</html>
